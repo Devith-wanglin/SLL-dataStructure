@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Singly Linked List — SLL</title>
+<link href="https://fonts.googleapis.com/css2?family=Hanuman:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="index.css">
+</head>
+<body>
+
+<!-- GUIDE BUTTON -->
+<button class="guide-btn" onclick="toggleGuide()" title="មើលការណែនាំ">📖</button>
+
+<!-- GUIDE OVERLAY -->
+<div class="guide-overlay" id="guideOverlay" onclick="closeGuideOut(event)">
+<div class="guide-panel">
+  <h2>📚 ការណែនាំប្រើប្រាស់ <button class="guide-close" onclick="toggleGuide()">✕</button></h2>
+
+  <!-- SECTION 1 -->
+  <div class="guide-section">
+    <h3><span class="badge">១</span> ការបង្កើតបញ្ជី (Create List)</h3>
+    <div class="step"><span class="step-num">①</span><span class="step-text">ចុចប៊ូតុង <b>«① បង្កើត»</b> នៅផ្នែក Tab ខាងលើ</span></div>
+    <div class="step"><span class="step-num">②</span><span class="step-text">វាយចំនួន <i>ប្រអប់ (nodes)</i> ដែលចង់បន្ថែម ឧ. <b>5</b></span></div>
+    <div class="step"><span class="step-num">③</span><span class="step-text">ចុច <b>«បង្កើតប្រអប់បញ្ចូល»</b> ដើម្បីឱ្យប្រអប់បញ្ចូលលេខលេចឡើង</span></div>
+    <div class="step"><span class="step-num">④</span><span class="step-text">វាយ <i>តម្លៃ</i> នៅក្នុងប្រអប់នីមួយៗ</span></div>
+    <div class="step"><span class="step-num">⑤</span><span class="step-text">ចុច <b>«បង្កើតបញ្ជី ✓»</b> ដើម្បីបញ្ចូលទំហំ</span></div>
+    <div class="tip-box">💡 <b>ចំណាំ:</b> បញ្ជីថ្មីនឹងជំនួសបញ្ជីចាស់។ ប្រើ «Insert» បើចង់បន្ថែមតែ ១ ប្រអប់</div>
+  </div>
+
+  <!-- SECTION 2 -->
+  <div class="guide-section">
+    <h3><span class="badge">២</span> ការបន្ថែមប្រអប់ (Insert)</h3>
+    <div class="step"><span class="step-num">①</span><span class="step-text">ចុច Tab <b>«② បន្ថែម»</b></span></div>
+    <div class="step"><span class="step-num">②</span><span class="step-text"><b>បន្ថែមមុខ:</b> វាយ <i>តម្លៃ</i> → ចុច «បន្ថែមមុខ» — ប្រអប់នឹងចូលនៅ <i>ទីតាំងដំបូង</i></span></div>
+    <div class="step"><span class="step-num">③</span><span class="step-text"><b>បន្ថែមចុង:</b> វាយ <i>តម្លៃ</i> → ចុច «បន្ថែមចុង» — ប្រអប់នឹងចូលនៅ <i>ទីតាំងចុងក្រោយ</i></span></div>
+    <div class="step"><span class="step-num">④</span><span class="step-text"><b>បន្ថែមក្រោយ:</b> វាយ <i>តម្លៃគន្លឹះ</i> (ប្រអប់ដែលចង់បន្ថែមក្រោយ) + <i>តម្លៃថ្មី</i> → ចុច «បន្ថែម»</span></div>
+    <div class="tip-box">💡 <b>ឧទាហរណ៍:</b> បើបញ្ជីមាន <b>10 → 20 → 30</b> ហើយចង់បន្ថែម <b>25</b> ក្រោយ <b>20</b> → «គន្លឹះ» = <b>20</b>, «តម្លៃ» = <b>25</b></div>
+  </div>
+
+  <!-- SECTION 3 -->
+  <div class="guide-section">
+    <h3><span class="badge">៣</span> ការលុបប្រអប់ (Delete)</h3>
+    <div class="step"><span class="step-num">①</span><span class="step-text">ចុច Tab <b>«③ លុប»</b></span></div>
+    <div class="step"><span class="step-num">②</span><span class="step-text">វាយ <i>តម្លៃ</i> របស់ប្រអប់ដែលចង់លុប</span></div>
+    <div class="step"><span class="step-num">③</span><span class="step-text">ចុច <b>«លុប»</b> — ប្រសិនបើរកឃើញ ប្រអប់នឹងត្រូវបានដកចេញ</span></div>
+    <div class="tip-box">💡 ប្រសិនបើ <i>តម្លៃ</i> ស្ទួន វានឹងលុបតែ <b>ប្រអប់ទីមួយ</b> ប៉ុណ្ណោះ</div>
+  </div>
+
+  <!-- SECTION 4 -->
+  <div class="guide-section">
+    <h3><span class="badge">៤</span> ការស្វែងរក (Search)</h3>
+    <div class="step"><span class="step-num">①</span><span class="step-text">ចុច Tab <b>«④ ស្វែងរក»</b></span></div>
+    <div class="step"><span class="step-num">②</span><span class="step-text">ជ្រើស <b>«ស្វែងរកបន្ទន់»</b> (Linear) — ស្វែងរកម្តងមួយ ប្រអប់ = លឿន ស្រួល</span></div>
+    <div class="step"><span class="step-num">③</span><span class="step-text">ឬជ្រើស <b>«ស្វែងរកពាក់កណ្ដាល»</b> (Binary) — ត្រូវបញ្ចូលលំដាប់ ហើយស្វែងរកពាក់កណ្ដាល</span></div>
+    <div class="step"><span class="step-num">④</span><span class="step-text">វាយ <i>គន្លឹះ</i> ដែលចង់ស្វែងរក → ចុច «ស្វែងរក»</span></div>
+    <div class="tip-box">💡 <b>ស្វែងរកបន្ទន់</b> = ស្វែងរកពី <i>ដំបូងដល់ចុង</i> ។ <b>ស្វែងរកពាក់កណ្ដាល</b> = បែងចែក <i>ជាពាក់កណ្ដាល</i> រៀងរហូត (លឿនជាង)</div>
+  </div>
+
+  <!-- SECTION 5 -->
+  <div class="guide-section">
+    <h3><span class="badge">៥</span> ការតម្រៀប (Sort)</h3>
+    <div class="step"><span class="step-num">①</span><span class="step-text">ចុច Tab <b>«⑤ តម្រៀប»</b></span></div>
+    <div class="step"><span class="step-num">②</span><span class="step-text">ជ្រើសប្រភេទការតម្រៀប ៦ ប្រភេទ (ចូលទៅ <b>«ការណែនាំ Sort»</b> ខាងក្រោម)</span></div>
+    <div class="step"><span class="step-num">③</span><span class="step-text">ចុច <b>«តម្រៀប»</b> — ចំណាំ: ផ្លាស់ប្ដូរតែ <i>ការបង្ហាញ</i> ប្រអប់ដើមមិនប្ដូរ</span></div>
+    <div class="tip-box">
+      💡 <b>ការពន្យល់ Sort:</b><br>
+      • <b>Bubble</b> = ប្រៀបធៀបស្ដាំ-ឆ្វេង ដូចពពុះដែរ<br>
+      • <b>Selection</b> = ជ្រើសតូចបំផុតដាក់ដំបូង<br>
+      • <b>Insertion</b> = យកម្ដងៗដាក់ទីតាំងត្រឹមត្រូវ<br>
+      • <b>Quick</b> = ចែកកណ្ដាល (pivot) លឿន<br>
+      • <b>Merge</b> = បែកពាក់កណ្ដាល រួចផ្គុំ<br>
+      • <b>Heap</b> = ប្រើរចនាសម្ព័ន្ធ heap tree
+    </div>
+  </div>
+
+  <!-- SECTION 6 -->
+  <div class="guide-section">
+    <h3><span class="badge">៦</span> ការរក្សាទុក / ផ្ទុក (File)</h3>
+    <div class="step"><span class="step-num">①</span><span class="step-text">ចុច Tab <b>«⑥ ឯកសារ»</b></span></div>
+    <div class="step"><span class="step-num">②</span><span class="step-text">ចុច <b>«💾 រក្សាទុក»</b> → ឯកសារ <i>sll.txt</i> នឹង Download ចុះ</span></div>
+    <div class="step"><span class="step-num">③</span><span class="step-text">ចុច <b>«📂 ផ្ទុក»</b> → ជ្រើស <i>sll.txt</i> ដើម្បីបញ្ចូលទិន្នន័យ</span></div>
+    <div class="tip-box">💡 ប្រើ «រក្សាទុក» ដើម្បីចងចាំទិន្នន័យ ហើយ «ផ្ទុក» ដើម្បីប្ដូរ Session</div>
+  </div>
+
+</div>
+</div>
+
+<!-- MAIN -->
+<div class="wrap">
+  <header>
+    <h1>Singly Linked List</h1>
+    <p class="subtitle">ប្រព័ន្ធគ្រប់គ្រងបញ្ជីតំណភ្ជាប់ — ចុច 📖 ដើម្បីមើលការណែនាំ</p>
+    <div class="members">
+      <span class="member">Phann RaNita</span>
+      <span class="member">Phon Sreyroth</span>
+      <span class="member">Phorn Sokly</span>
+      <span class="member">Preab Devith</span>
+      <span class="member">Phang Chhunkim</span>
+    </div>
+  </header>
+
+  <!-- VIZ -->
+  <div class="viz-wrap">
+    <div class="section-label">▸ ការបង្ហាញបញ្ជី (List Visualization)</div>
+    <div id="viz"><span class="empty-lbl">បញ្ជីទទេ — សូមបង្កើត ឬបន្ថែមប្រអប់ (nodes)</span></div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat"><span class="stat-v" id="s-count">0</span><div class="stat-l">ចំនួនប្រអប់</div></div>
+    <div class="stat"><span class="stat-v" id="s-head" style="font-size:1.1rem;line-height:2.5">—</span><div class="stat-l">ប្រអប់ដំបូង (Head)</div></div>
+    <div class="stat"><span class="stat-v" id="s-tail" style="font-size:1.1rem;line-height:2.5">—</span><div class="stat-l">ប្រអប់ចុង (Tail)</div></div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab on" onclick="swTab('create',this)">① បង្កើត</button>
+    <button class="tab" onclick="swTab('insert',this)">② បន្ថែម</button>
+    <button class="tab" onclick="swTab('delete',this)">③ លុប</button>
+    <button class="tab" onclick="swTab('search',this)">④ ស្វែងរក</button>
+    <button class="tab" onclick="swTab('sort',this)">⑤ តម្រៀប</button>
+    <button class="tab" onclick="swTab('file',this)">⑥ ឯកសារ</button>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+
+      <!-- ① CREATE -->
+      <div id="tc-create" class="tab-content on">
+        <div class="panel-title">① បង្កើតបញ្ជី</div>
+        <div class="field">
+          <label>ចំនួនប្រអប់ (nodes) ដែលចង់បង្កើត</label>
+          <input type="number" id="c-n" placeholder="ឧ. 5" min="1" max="20">
+        </div>
+        <button onclick="genInputs()">🔧 បង្កើតប្រអប់បញ្ចូល</button>
+        <div id="c-fields"></div>
+        <button class="grn" onclick="createList()">✓ បង្កើតបញ្ជី</button>
+        <hr class="div">
+        <button class="red" onclick="clearList()">✕ លុបបញ្ជីទាំងអស់</button>
+      </div>
+
+      <!-- ② INSERT -->
+      <div id="tc-insert" class="tab-content">
+        <div class="panel-title">② បន្ថែមប្រអប់ (Insert Node)</div>
+        <div class="field">
+          <label>បន្ថែមមុខ — ប្រអប់នឹងចូលនៅ <b style="color:var(--green)">ទីតាំងដំបូង</b></label>
+          <div class="row">
+            <input type="number" id="if-v" placeholder="តម្លៃ">
+            <button onclick="insFront()" style="width:auto;padding:9px 16px;margin:0">+ មុខ</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>បន្ថែមចុង — ប្រអប់នឹងចូលនៅ <b style="color:var(--green)">ទីតាំងចុងក្រោយ</b></label>
+          <div class="row">
+            <input type="number" id="ie-v" placeholder="តម្លៃ">
+            <button onclick="insEnd()" style="width:auto;padding:9px 16px;margin:0">+ ចុង</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>បន្ថែមក្រោយ — បញ្ចូល <b style="color:var(--yellow)">តម្លៃគន្លឹះ</b> ដែលចង់បន្ថែមក្រោយ</label>
+          <div class="row">
+            <input type="number" id="ia-k" placeholder="គន្លឹះ (Key)">
+            <input type="number" id="ia-v" placeholder="តម្លៃ">
+            <button onclick="insAfter()" style="width:auto;padding:9px 16px;margin:0">+ ក្រោយ</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ③ DELETE -->
+      <div id="tc-delete" class="tab-content">
+        <div class="panel-title">③ លុបប្រអប់ (Delete Node)</div>
+        <div class="field">
+          <label>វាយ <b style="color:var(--red)">តម្លៃ</b> របស់ប្រអប់ដែលចង់លុប</label>
+          <div class="row">
+            <input type="number" id="d-v" placeholder="តម្លៃ">
+            <button class="red" onclick="delNode()" style="width:auto;padding:9px 16px;margin:0">លុប</button>
+          </div>
+        </div>
+        <div class="tip-box" style="margin-top:8px">
+          ⚠️ ប្រអប់ (node) ដែលស្ទួន — នឹងលុបតែ <b>ប្រអប់ទីមួយ</b> ប៉ុណ្ណោះ
+        </div>
+      </div>
+
+      <!-- ④ SEARCH -->
+      <div id="tc-search" class="tab-content">
+        <div class="panel-title">④ ស្វែងរក (Search)</div>
+        <div class="field">
+          <label>ជ្រើសប្រភេទការស្វែងរក</label>
+          <select id="s-type">
+            <option value="linear">ស្វែងរកបន្ទន់ (Linear Search) — ស្វែងរកម្ដងមួយ</option>
+            <option value="binary">ស្វែងរកពាក់កណ្ដាល (Binary Search) — ប្រើលំដាប់</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>វាយ <b style="color:var(--accent)">គន្លឹះ</b> ដែលចង់ស្វែងរក</label>
+          <div class="row">
+            <input type="number" id="s-key" placeholder="គន្លឹះ (Key)">
+            <button onclick="doSearch()" style="width:auto;padding:9px 16px;margin:0">ស្វែងរក</button>
+          </div>
+        </div>
+        <div class="result-box" id="s-result"></div>
+      </div>
+
+      <!-- ⑤ SORT -->
+      <div id="tc-sort" class="tab-content">
+        <div class="panel-title">⑤ តម្រៀប (Sort)</div>
+        <div class="field">
+          <label>ជ្រើសវិធីតម្រៀប</label>
+          <select id="so-type">
+            <option value="bubble">Bubble Sort — ប្រៀបធៀបជាប់ៗគ្នា</option>
+            <option value="selection">Selection Sort — ជ្រើសតូចបំផុត</option>
+            <option value="insertion">Insertion Sort — ដាក់ទីតាំងត្រូវ</option>
+            <option value="quick">Quick Sort — ចែក Pivot</option>
+            <option value="merge">Merge Sort — បែក-ផ្គុំ</option>
+            <option value="heap">Heap Sort — ប្រើ Heap Tree</option>
+          </select>
+        </div>
+        <button class="pur" onclick="doSort()">▶ តម្រៀបและبing (លទ្ធផលតែប៉ុណ្ណោះ)</button>
+        <div class="result-box" id="so-result"></div>
+        <div class="tip-box" style="margin-top:10px">
+          ⚠️ ការតម្រៀបបង្ហាញ <b>លទ្ធផលថ្មី</b> ប៉ុណ្ណោះ — <b>បញ្ជីដើមមិនប្ដូរ</b>
+        </div>
+      </div>
+
+      <!-- ⑥ FILE -->
+      <div id="tc-file" class="tab-content">
+        <div class="panel-title">⑥ ឯកសារ (File)</div>
+        <div class="tip-box" style="margin-bottom:14px">
+          📄 <b>រក្សាទុក:</b> ទិន្នន័យក្នុងបញ្ជីនឹងត្រូវ Download ជា <b>sll.txt</b><br>
+          📂 <b>ផ្ទុក:</b> ជ្រើស <b>sll.txt</b> ដើម្បីបញ្ចូលទិន្នន័យចូលក្នុងបញ្ជី
+        </div>
+        <button class="grn" onclick="saveFile()">💾 រក្សាទុក (Save to sll.txt)</button>
+        <hr class="div">
+        <input type="file" id="f-in" accept=".txt" style="display:none" onchange="loadFile(event)">
+        <button onclick="document.getElementById('f-in').click()">📂 ផ្ទុកឯកសារ (Load File)</button>
+      </div>
+
+    </div>
+
+    <!-- LOG -->
+    <div class="panel">
+      <div class="panel-title">📋 កំណត់ហេតុប្រព័ន្ធ (Log)</div>
+      <div id="log"><span class="lg lg-info">// ប្រព័ន្ធត្រៀមខ្លួនរួចជាស្រេច...</span></div>
+    </div>
+  </div>
+</div>
+
+<script src="index.js">
+
+</script>
+</body>
+</html>
