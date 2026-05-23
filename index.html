@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Singly Linked List — SLL</title>
+<link href="https://fonts.googleapis.com/css2?family=Hanuman:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #060610;
+  --surface: #0d0d1f;
+  --card: #11112a;
+  --border: #1f1f40;
+  --accent: #5ee7ff;
+  --accent2: #ff5fa0;
+  --accent3: #9b6fff;
+  --green: #3fffc0;
+  --yellow: #ffe066;
+  --red: #ff4d6d;
+  --text: #dde0ff;
+  --muted: #4a4a80;
+  --muted2: #6868a8;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Hanuman', serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+body::before {
+  content:'';
+  position:fixed; inset:0; pointer-events:none; z-index:0;
+  background:
+    radial-gradient(ellipse 70% 50% at 15% 0%, rgba(94,231,255,0.06) 0%, transparent 65%),
+    radial-gradient(ellipse 60% 45% at 85% 100%, rgba(155,111,255,0.08) 0%, transparent 65%);
+}
+
+/* ── LAYOUT ── */
+.wrap { position:relative; z-index:1; max-width:1160px; margin:0 auto; padding:28px 16px 80px; }
+
+/* ── HEADER ── */
+header { text-align:center; margin-bottom:36px; animation:fadeD .6s ease both; }
+header h1 {
+  font-family:'Space Mono', monospace;
+  font-size:clamp(1.7rem,4vw,2.8rem);
+  font-weight:700;
+  letter-spacing:-1px;
+  background:linear-gradient(130deg, var(--accent), var(--accent3), var(--accent2));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+}
+header .subtitle { color:var(--muted2); font-size:.85rem; margin-top:6px; }
+.members { display:flex; flex-wrap:wrap; justify-content:center; gap:7px; margin-top:14px; }
+.member { background:var(--card); border:1px solid var(--border); border-radius:20px; padding:4px 14px; font-size:.75rem; color:var(--muted2); }
+
+/* ── GUIDE SIDEBAR TOGGLE ── */
+.guide-btn {
+  position:fixed; top:20px; right:20px; z-index:100;
+  background:var(--accent3); color:#fff; border:none; border-radius:50%;
+  width:48px; height:48px; font-size:1.3rem; cursor:pointer;
+  box-shadow:0 0 20px rgba(155,111,255,.5);
+  transition:transform .2s;
+}
+.guide-btn:hover { transform:scale(1.1); }
+
+/* ── GUIDE PANEL ── */
+.guide-overlay {
+  position:fixed; inset:0; background:rgba(6,6,16,.85); z-index:200;
+  display:none; align-items:flex-start; justify-content:flex-end;
+  padding:16px;
+}
+.guide-overlay.open { display:flex; }
+
+.guide-panel {
+  background:var(--surface); border:1px solid var(--border); border-radius:18px;
+  width:min(460px,95vw); max-height:90vh; overflow-y:auto;
+  padding:28px 24px; animation:slideL .3s ease;
+}
+.guide-panel h2 {
+  font-family:'Space Mono',monospace; font-size:1rem; color:var(--accent);
+  letter-spacing:2px; margin-bottom:20px; padding-bottom:12px;
+  border-bottom:1px solid var(--border);
+}
+.guide-close {
+  float:right; background:none; border:none; color:var(--muted2);
+  font-size:1.4rem; cursor:pointer; margin-top:-4px;
+}
+.guide-close:hover { color:var(--red); }
+
+.guide-section { margin-bottom:24px; }
+.guide-section h3 {
+  font-size:.82rem; color:var(--accent2); letter-spacing:1px;
+  text-transform:uppercase; margin-bottom:10px;
+  display:flex; align-items:center; gap:8px;
+}
+.guide-section h3 .badge {
+  background:var(--accent2); color:#fff; border-radius:50%;
+  width:22px; height:22px; display:flex; align-items:center; justify-content:center;
+  font-size:.7rem; font-weight:700; flex-shrink:0;
+}
+
+.step {
+  background:var(--card); border:1px solid var(--border); border-radius:10px;
+  padding:12px 14px; margin-bottom:8px; position:relative;
+}
+.step-num {
+  display:inline-block; background:var(--accent3); color:#fff;
+  border-radius:50%; width:20px; height:20px; font-size:.65rem; font-weight:700;
+  text-align:center; line-height:20px; margin-right:8px; flex-shrink:0;
+}
+.step-text { font-size:.82rem; color:var(--text); line-height:1.7; }
+.step-text b { color:var(--accent); }
+.step-text i { color:var(--yellow); font-style:normal; }
+
+.tip-box {
+  background:rgba(94,231,255,.07); border:1px solid rgba(94,231,255,.2);
+  border-radius:10px; padding:12px 14px; font-size:.8rem; color:var(--muted2);
+  line-height:1.7; margin-top:6px;
+}
+.tip-box b { color:var(--green); }
+
+/* ── VIZ SECTION ── */
+.viz-wrap {
+  background:var(--card); border:1px solid var(--border); border-radius:16px;
+  padding:22px; margin-bottom:22px; animation:fadeU .6s .1s ease both;
+}
+.section-label {
+  font-family:'Space Mono',monospace; font-size:.65rem; letter-spacing:3px;
+  text-transform:uppercase; color:var(--muted); margin-bottom:14px;
+}
+#viz {
+  display:flex; flex-wrap:wrap; align-items:center; gap:0; min-height:58px;
+}
+.nd-wrap { display:flex; align-items:center; animation:popIn .35s ease both; }
+.nd {
+  background:var(--surface); border:1.5px solid var(--accent); border-radius:10px;
+  padding:9px 17px; font-family:'Space Mono',monospace; font-size:.88rem;
+  font-weight:700; color:var(--accent);
+  box-shadow:0 0 10px rgba(94,231,255,.15); transition:all .25s;
+}
+.nd:hover { transform:translateY(-3px); box-shadow:0 0 22px rgba(94,231,255,.35); }
+.nd.hl { border-color:var(--accent2); color:var(--accent2); box-shadow:0 0 18px rgba(255,95,160,.4); }
+.nd.nw { border-color:var(--green); color:var(--green); box-shadow:0 0 18px rgba(63,255,192,.4); }
+.arr { color:var(--muted); padding:0 5px; font-size:1rem; user-select:none; }
+.null-lbl { color:var(--red); font-family:'Space Mono',monospace; font-size:.8rem; padding-left:4px; font-weight:700; }
+.empty-lbl { color:var(--muted2); font-size:.82rem; font-style:italic; }
+
+/* ── STATS ── */
+.stats { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:22px; }
+.stat {
+  flex:1; min-width:110px; background:var(--card); border:1px solid var(--border);
+  border-radius:12px; padding:14px; text-align:center;
+}
+.stat-v { font-family:'Space Mono',monospace; font-size:1.9rem; font-weight:700; color:var(--accent); display:block; }
+.stat-l { font-size:.68rem; color:var(--muted2); letter-spacing:2px; text-transform:uppercase; margin-top:4px; }
+
+/* ── TABS ── */
+.tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:18px; animation:fadeU .6s .2s ease both; }
+.tab {
+  background:var(--card); border:1px solid var(--border); border-radius:8px;
+  padding:8px 15px; font-family:'Hanuman',serif; font-size:.78rem;
+  color:var(--muted2); cursor:pointer; transition:all .2s;
+}
+.tab:hover, .tab.on { border-color:var(--accent); color:var(--accent); background:rgba(94,231,255,.06); }
+
+/* ── GRID ── */
+.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:18px; animation:fadeU .6s .25s ease both; }
+@media(max-width:660px) { .grid2 { grid-template-columns:1fr; } }
+
+.panel {
+  background:var(--card); border:1px solid var(--border); border-radius:16px; padding:20px;
+}
+.panel-title {
+  font-family:'Space Mono',monospace; font-size:.68rem; letter-spacing:3px;
+  text-transform:uppercase; color:var(--accent); margin-bottom:16px;
+  padding-bottom:10px; border-bottom:1px solid var(--border);
+}
+
+/* ── FORM ── */
+.field { margin-bottom:12px; }
+label { font-size:.75rem; color:var(--muted2); display:block; margin-bottom:5px; line-height:1.5; }
+input[type=number], select {
+  background:var(--bg); border:1px solid var(--border); border-radius:8px;
+  padding:9px 13px; font-family:'Hanuman',serif; font-size:.82rem;
+  color:var(--text); width:100%; outline:none; transition:border-color .2s;
+}
+input[type=number]:focus, select:focus { border-color:var(--accent); }
+.row { display:flex; gap:8px; }
+.row input { flex:1; }
+
+btn, button {
+  display:block; width:100%; margin-bottom:8px;
+  background:transparent; border:1px solid var(--accent); border-radius:8px;
+  padding:10px 18px; font-family:'Hanuman',serif; font-size:.8rem;
+  color:var(--accent); cursor:pointer; transition:all .2s; letter-spacing:.5px;
+}
+button:hover { background:rgba(94,231,255,.09); box-shadow:0 0 14px rgba(94,231,255,.2); }
+button.red { border-color:var(--red); color:var(--red); }
+button.red:hover { background:rgba(255,77,109,.1); }
+button.grn { border-color:var(--green); color:var(--green); }
+button.grn:hover { background:rgba(63,255,192,.1); }
+button.pur { border-color:var(--accent3); color:var(--accent3); }
+button.pur:hover { background:rgba(155,111,255,.1); }
+.tab-content { display:none; }
+.tab-content.on { display:block; animation:fadeU .3s ease; }
+hr.div { border:none; border-top:1px solid var(--border); margin:14px 0; }
+
+/* ── LOG ── */
+#log {
+  background:var(--bg); border:1px solid var(--border); border-radius:10px;
+  padding:14px; font-size:.77rem; line-height:1.9; max-height:220px; overflow-y:auto;
+}
+.lg { margin-bottom:1px; font-family:'Space Mono',monospace; }
+.lg-ok { color:var(--green); }
+.lg-err { color:var(--red); }
+.lg-info { color:var(--accent); }
+.lg-warn { color:var(--yellow); }
+
+/* ── RESULT BOXES ── */
+.result-box {
+  display:none; margin-top:12px; padding:12px 14px;
+  background:var(--bg); border:1px solid var(--border); border-radius:10px;
+  font-size:.8rem; line-height:1.8;
+}
+.sort-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.chip {
+  background:var(--surface); border:1px solid var(--accent3); border-radius:6px;
+  padding:4px 12px; font-family:'Space Mono',monospace; font-size:.75rem; color:var(--accent3);
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeD { from{opacity:0;transform:translateY(-18px)} to{opacity:1;transform:none} }
+@keyframes fadeU { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:none} }
+@keyframes popIn { from{opacity:0;transform:scale(.5)} to{opacity:1;transform:scale(1)} }
+@keyframes slideL { from{opacity:0;transform:translateX(30px)} to{opacity:1;transform:none} }
+
+::-webkit-scrollbar { width:5px; height:5px; }
+::-webkit-scrollbar-track { background:var(--bg); }
+::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
+</style>
+</head>
+<body>
+
+<!-- GUIDE BUTTON -->
+<button class="guide-btn" onclick="toggleGuide()" title="មើលការណែនាំ">📖</button>
+
+<!-- GUIDE OVERLAY -->
+<div class="guide-overlay" id="guideOverlay" onclick="closeGuideOut(event)">
+<div class="guide-panel">
+  <h2>📚 ការណែនាំប្រើប្រាស់ <button class="guide-close" onclick="toggleGuide()">✕</button></h2>
+
+  <!-- SECTION 1 -->
+  <div class="guide-section">
+    <h3><span class="badge">១</span> ការបង្កើតបញ្ជី (Create List)</h3>
+    <div class="step"><span class="step-num">①</span><span class="step-text">ចុចប៊ូតុង <b>«① បង្កើត»</b> នៅផ្នែក Tab ខាងលើ</span></div>
+    <div class="step"><span class="step-num">②</span><span class="step-text">វាយចំនួន <i>ប្រអប់ (nodes)</i> ដែលចង់បន្ថែម ឧ. <b>5</b></span></div>
+    <div class="step"><span class="step-num">③</span><span class="step-text">ចុច <b>«បង្កើតប្រអប់បញ្ចូល»</b> ដើម្បីឱ្យប្រអប់បញ្ចូលលេខលេចឡើង</span></div>
+    <div class="step"><span class="step-num">④</span><span class="step-text">វាយ <i>តម្លៃ</i> នៅក្នុងប្រអប់នីមួយៗ</span></div>
+    <div class="step"><span class="step-num">⑤</span><span class="step-text">ចុច <b>«បង្កើតបញ្ជី ✓»</b> ដើម្បីបញ្ចូលទំហំ</span></div>
+    <div class="tip-box">💡 <b>ចំណាំ:</b> បញ្ជីថ្មីនឹងជំនួសបញ្ជីចាស់។ ប្រើ «Insert» បើចង់បន្ថែមតែ ១ ប្រអប់</div>
+  </div>
+
+  <!-- SECTION 2 -->
+  <div class="guide-section">
+    <h3><span class="badge">២</span> ការបន្ថែមប្រអប់ (Insert)</h3>
+    <div class="step"><span class="step-num">①</span><span class="step-text">ចុច Tab <b>«② បន្ថែម»</b></span></div>
+    <div class="step"><span class="step-num">②</span><span class="step-text"><b>បន្ថែមមុខ:</b> វាយ <i>តម្លៃ</i> → ចុច «បន្ថែមមុខ» — ប្រអប់នឹងចូលនៅ <i>ទីតាំងដំបូង</i></span></div>
+    <div class="step"><span class="step-num">③</span><span class="step-text"><b>បន្ថែមចុង:</b> វាយ <i>តម្លៃ</i> → ចុច «បន្ថែមចុង» — ប្រអប់នឹងចូលនៅ <i>ទីតាំងចុងក្រោយ</i></span></div>
+    <div class="step"><span class="step-num">④</span><span class="step-text"><b>បន្ថែមក្រោយ:</b> វាយ <i>តម្លៃគន្លឹះ</i> (ប្រអប់ដែលចង់បន្ថែមក្រោយ) + <i>តម្លៃថ្មី</i> → ចុច «បន្ថែម»</span></div>
+    <div class="tip-box">💡 <b>ឧទាហរណ៍:</b> បើបញ្ជីមាន <b>10 → 20 → 30</b> ហើយចង់បន្ថែម <b>25</b> ក្រោយ <b>20</b> → «គន្លឹះ» = <b>20</b>, «តម្លៃ» = <b>25</b></div>
+  </div>
+
+  <!-- SECTION 3 -->
+  <div class="guide-section">
+    <h3><span class="badge">៣</span> ការលុបប្រអប់ (Delete)</h3>
+    <div class="step"><span class="step-num">①</span><span class="step-text">ចុច Tab <b>«③ លុប»</b></span></div>
+    <div class="step"><span class="step-num">②</span><span class="step-text">វាយ <i>តម្លៃ</i> របស់ប្រអប់ដែលចង់លុប</span></div>
+    <div class="step"><span class="step-num">③</span><span class="step-text">ចុច <b>«លុប»</b> — ប្រសិនបើរកឃើញ ប្រអប់នឹងត្រូវបានដកចេញ</span></div>
+    <div class="tip-box">💡 ប្រសិនបើ <i>តម្លៃ</i> ស្ទួន វានឹងលុបតែ <b>ប្រអប់ទីមួយ</b> ប៉ុណ្ណោះ</div>
+  </div>
+
+  <!-- SECTION 4 -->
+  <div class="guide-section">
+    <h3><span class="badge">៤</span> ការស្វែងរក (Search)</h3>
+    <div class="step"><span class="step-num">①</span><span class="step-text">ចុច Tab <b>«④ ស្វែងរក»</b></span></div>
+    <div class="step"><span class="step-num">②</span><span class="step-text">ជ្រើស <b>«ស្វែងរកបន្ទន់»</b> (Linear) — ស្វែងរកម្តងមួយ ប្រអប់ = លឿន ស្រួល</span></div>
+    <div class="step"><span class="step-num">③</span><span class="step-text">ឬជ្រើស <b>«ស្វែងរកពាក់កណ្ដាល»</b> (Binary) — ត្រូវបញ្ចូលលំដាប់ ហើយស្វែងរកពាក់កណ្ដាល</span></div>
+    <div class="step"><span class="step-num">④</span><span class="step-text">វាយ <i>គន្លឹះ</i> ដែលចង់ស្វែងរក → ចុច «ស្វែងរក»</span></div>
+    <div class="tip-box">💡 <b>ស្វែងរកបន្ទន់</b> = ស្វែងរកពី <i>ដំបូងដល់ចុង</i> ។ <b>ស្វែងរកពាក់កណ្ដាល</b> = បែងចែក <i>ជាពាក់កណ្ដាល</i> រៀងរហូត (លឿនជាង)</div>
+  </div>
+
+  <!-- SECTION 5 -->
+  <div class="guide-section">
+    <h3><span class="badge">៥</span> ការតម្រៀប (Sort)</h3>
+    <div class="step"><span class="step-num">①</span><span class="step-text">ចុច Tab <b>«⑤ តម្រៀប»</b></span></div>
+    <div class="step"><span class="step-num">②</span><span class="step-text">ជ្រើសប្រភេទការតម្រៀប ៦ ប្រភេទ (ចូលទៅ <b>«ការណែនាំ Sort»</b> ខាងក្រោម)</span></div>
+    <div class="step"><span class="step-num">③</span><span class="step-text">ចុច <b>«តម្រៀប»</b> — ចំណាំ: ផ្លាស់ប្ដូរតែ <i>ការបង្ហាញ</i> ប្រអប់ដើមមិនប្ដូរ</span></div>
+    <div class="tip-box">
+      💡 <b>ការពន្យល់ Sort:</b><br>
+      • <b>Bubble</b> = ប្រៀបធៀបស្ដាំ-ឆ្វេង ដូចពពុះដែរ<br>
+      • <b>Selection</b> = ជ្រើសតូចបំផុតដាក់ដំបូង<br>
+      • <b>Insertion</b> = យកម្ដងៗដាក់ទីតាំងត្រឹមត្រូវ<br>
+      • <b>Quick</b> = ចែកកណ្ដាល (pivot) លឿន<br>
+      • <b>Merge</b> = បែកពាក់កណ្ដាល រួចផ្គុំ<br>
+      • <b>Heap</b> = ប្រើរចនាសម្ព័ន្ធ heap tree
+    </div>
+  </div>
+
+  <!-- SECTION 6 -->
+  <div class="guide-section">
+    <h3><span class="badge">៦</span> ការរក្សាទុក / ផ្ទុក (File)</h3>
+    <div class="step"><span class="step-num">①</span><span class="step-text">ចុច Tab <b>«⑥ ឯកសារ»</b></span></div>
+    <div class="step"><span class="step-num">②</span><span class="step-text">ចុច <b>«💾 រក្សាទុក»</b> → ឯកសារ <i>sll.txt</i> នឹង Download ចុះ</span></div>
+    <div class="step"><span class="step-num">③</span><span class="step-text">ចុច <b>«📂 ផ្ទុក»</b> → ជ្រើស <i>sll.txt</i> ដើម្បីបញ្ចូលទិន្នន័យ</span></div>
+    <div class="tip-box">💡 ប្រើ «រក្សាទុក» ដើម្បីចងចាំទិន្នន័យ ហើយ «ផ្ទុក» ដើម្បីប្ដូរ Session</div>
+  </div>
+
+</div>
+</div>
+
+<!-- MAIN -->
+<div class="wrap">
+  <header>
+    <h1>Singly Linked List</h1>
+    <p class="subtitle">ប្រព័ន្ធគ្រប់គ្រងបញ្ជីតំណភ្ជាប់ — ចុច 📖 ដើម្បីមើលការណែនាំ</p>
+    <div class="members">
+      <span class="member">Phann RaNita</span>
+      <span class="member">Phon Sreyroth</span>
+      <span class="member">Phorn Sokly</span>
+      <span class="member">Preab Devith</span>
+      <span class="member">Phang Chhunkim</span>
+    </div>
+  </header>
+
+  <!-- VIZ -->
+  <div class="viz-wrap">
+    <div class="section-label">▸ ការបង្ហាញបញ្ជី (List Visualization)</div>
+    <div id="viz"><span class="empty-lbl">បញ្ជីទទេ — សូមបង្កើត ឬបន្ថែមប្រអប់ (nodes)</span></div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat"><span class="stat-v" id="s-count">0</span><div class="stat-l">ចំនួនប្រអប់</div></div>
+    <div class="stat"><span class="stat-v" id="s-head" style="font-size:1.1rem;line-height:2.5">—</span><div class="stat-l">ប្រអប់ដំបូង (Head)</div></div>
+    <div class="stat"><span class="stat-v" id="s-tail" style="font-size:1.1rem;line-height:2.5">—</span><div class="stat-l">ប្រអប់ចុង (Tail)</div></div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab on" onclick="swTab('create',this)">① បង្កើត</button>
+    <button class="tab" onclick="swTab('insert',this)">② បន្ថែម</button>
+    <button class="tab" onclick="swTab('delete',this)">③ លុប</button>
+    <button class="tab" onclick="swTab('search',this)">④ ស្វែងរក</button>
+    <button class="tab" onclick="swTab('sort',this)">⑤ តម្រៀប</button>
+    <button class="tab" onclick="swTab('file',this)">⑥ ឯកសារ</button>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+
+      <!-- ① CREATE -->
+      <div id="tc-create" class="tab-content on">
+        <div class="panel-title">① បង្កើតបញ្ជី</div>
+        <div class="field">
+          <label>ចំនួនប្រអប់ (nodes) ដែលចង់បង្កើត</label>
+          <input type="number" id="c-n" placeholder="ឧ. 5" min="1" max="20">
+        </div>
+        <button onclick="genInputs()">🔧 បង្កើតប្រអប់បញ្ចូល</button>
+        <div id="c-fields"></div>
+        <button class="grn" onclick="createList()">✓ បង្កើតបញ្ជី</button>
+        <hr class="div">
+        <button class="red" onclick="clearList()">✕ លុបបញ្ជីទាំងអស់</button>
+      </div>
+
+      <!-- ② INSERT -->
+      <div id="tc-insert" class="tab-content">
+        <div class="panel-title">② បន្ថែមប្រអប់ (Insert Node)</div>
+        <div class="field">
+          <label>បន្ថែមមុខ — ប្រអប់នឹងចូលនៅ <b style="color:var(--green)">ទីតាំងដំបូង</b></label>
+          <div class="row">
+            <input type="number" id="if-v" placeholder="តម្លៃ">
+            <button onclick="insFront()" style="width:auto;padding:9px 16px;margin:0">+ មុខ</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>បន្ថែមចុង — ប្រអប់នឹងចូលនៅ <b style="color:var(--green)">ទីតាំងចុងក្រោយ</b></label>
+          <div class="row">
+            <input type="number" id="ie-v" placeholder="តម្លៃ">
+            <button onclick="insEnd()" style="width:auto;padding:9px 16px;margin:0">+ ចុង</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>បន្ថែមក្រោយ — បញ្ចូល <b style="color:var(--yellow)">តម្លៃគន្លឹះ</b> ដែលចង់បន្ថែមក្រោយ</label>
+          <div class="row">
+            <input type="number" id="ia-k" placeholder="គន្លឹះ (Key)">
+            <input type="number" id="ia-v" placeholder="តម្លៃ">
+            <button onclick="insAfter()" style="width:auto;padding:9px 16px;margin:0">+ ក្រោយ</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ③ DELETE -->
+      <div id="tc-delete" class="tab-content">
+        <div class="panel-title">③ លុបប្រអប់ (Delete Node)</div>
+        <div class="field">
+          <label>វាយ <b style="color:var(--red)">តម្លៃ</b> របស់ប្រអប់ដែលចង់លុប</label>
+          <div class="row">
+            <input type="number" id="d-v" placeholder="តម្លៃ">
+            <button class="red" onclick="delNode()" style="width:auto;padding:9px 16px;margin:0">លុប</button>
+          </div>
+        </div>
+        <div class="tip-box" style="margin-top:8px">
+          ⚠️ ប្រអប់ (node) ដែលស្ទួន — នឹងលុបតែ <b>ប្រអប់ទីមួយ</b> ប៉ុណ្ណោះ
+        </div>
+      </div>
+
+      <!-- ④ SEARCH -->
+      <div id="tc-search" class="tab-content">
+        <div class="panel-title">④ ស្វែងរក (Search)</div>
+        <div class="field">
+          <label>ជ្រើសប្រភេទការស្វែងរក</label>
+          <select id="s-type">
+            <option value="linear">ស្វែងរកបន្ទន់ (Linear Search) — ស្វែងរកម្ដងមួយ</option>
+            <option value="binary">ស្វែងរកពាក់កណ្ដាល (Binary Search) — ប្រើលំដាប់</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>វាយ <b style="color:var(--accent)">គន្លឹះ</b> ដែលចង់ស្វែងរក</label>
+          <div class="row">
+            <input type="number" id="s-key" placeholder="គន្លឹះ (Key)">
+            <button onclick="doSearch()" style="width:auto;padding:9px 16px;margin:0">ស្វែងរក</button>
+          </div>
+        </div>
+        <div class="result-box" id="s-result"></div>
+      </div>
+
+      <!-- ⑤ SORT -->
+      <div id="tc-sort" class="tab-content">
+        <div class="panel-title">⑤ តម្រៀប (Sort)</div>
+        <div class="field">
+          <label>ជ្រើសវិធីតម្រៀប</label>
+          <select id="so-type">
+            <option value="bubble">Bubble Sort — ប្រៀបធៀបជាប់ៗគ្នា</option>
+            <option value="selection">Selection Sort — ជ្រើសតូចបំផុត</option>
+            <option value="insertion">Insertion Sort — ដាក់ទីតាំងត្រូវ</option>
+            <option value="quick">Quick Sort — ចែក Pivot</option>
+            <option value="merge">Merge Sort — បែក-ផ្គុំ</option>
+            <option value="heap">Heap Sort — ប្រើ Heap Tree</option>
+          </select>
+        </div>
+        <button class="pur" onclick="doSort()">▶ តម្រៀបและبing (លទ្ធផលតែប៉ុណ្ណោះ)</button>
+        <div class="result-box" id="so-result"></div>
+        <div class="tip-box" style="margin-top:10px">
+          ⚠️ ការតម្រៀបបង្ហាញ <b>លទ្ធផលថ្មី</b> ប៉ុណ្ណោះ — <b>បញ្ជីដើមមិនប្ដូរ</b>
+        </div>
+      </div>
+
+      <!-- ⑥ FILE -->
+      <div id="tc-file" class="tab-content">
+        <div class="panel-title">⑥ ឯកសារ (File)</div>
+        <div class="tip-box" style="margin-bottom:14px">
+          📄 <b>រក្សាទុក:</b> ទិន្នន័យក្នុងបញ្ជីនឹងត្រូវ Download ជា <b>sll.txt</b><br>
+          📂 <b>ផ្ទុក:</b> ជ្រើស <b>sll.txt</b> ដើម្បីបញ្ចូលទិន្នន័យចូលក្នុងបញ្ជី
+        </div>
+        <button class="grn" onclick="saveFile()">💾 រក្សាទុក (Save to sll.txt)</button>
+        <hr class="div">
+        <input type="file" id="f-in" accept=".txt" style="display:none" onchange="loadFile(event)">
+        <button onclick="document.getElementById('f-in').click()">📂 ផ្ទុកឯកសារ (Load File)</button>
+      </div>
+
+    </div>
+
+    <!-- LOG -->
+    <div class="panel">
+      <div class="panel-title">📋 កំណត់ហេតុប្រព័ន្ធ (Log)</div>
+      <div id="log"><span class="lg lg-info">// ប្រព័ន្ធត្រៀមខ្លួនរួចជាស្រេច...</span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+let list = [];
+
+function log(msg, t='info') {
+  const el = document.getElementById('log');
+  const d = document.createElement('div');
+  d.className = `lg lg-${t}`;
+  const now = new Date().toLocaleTimeString('km-KH',{hour12:false});
+  d.textContent = `[${now}] ${msg}`;
+  el.appendChild(d);
+  el.scrollTop = el.scrollHeight;
+}
+
+function render(hlIdx=-1, nwIdx=-1) {
+  const c = document.getElementById('viz');
+  c.innerHTML = '';
+  if (!list.length) {
+    c.innerHTML = '<span class="empty-lbl">បញ្ជីទទេ — សូមបង្កើត ឬបន្ថែម ប្រអប់ (nodes)</span>';
+  } else {
+    list.forEach((v,i)=>{
+      const w = document.createElement('div'); w.className='nd-wrap';
+      const n = document.createElement('div'); n.className='nd';
+      if(i===hlIdx) n.classList.add('hl');
+      if(i===nwIdx) n.classList.add('nw');
+      n.style.animationDelay=(i*.045)+'s';
+      n.textContent = v;
+      w.appendChild(n);
+      if(i<list.length-1){const a=document.createElement('span');a.className='arr';a.textContent=' → ';w.appendChild(a);}
+      c.appendChild(w);
+    });
+    const nl=document.createElement('span');nl.className='null-lbl';nl.textContent=' → NULL';
+    c.appendChild(nl);
+  }
+  document.getElementById('s-count').textContent=list.length;
+  document.getElementById('s-head').textContent=list.length?list[0]:'—';
+  document.getElementById('s-tail').textContent=list.length?list[list.length-1]:'—';
+}
+
+function swTab(name, el) {
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('tc-'+name).classList.add('on');
+  el.classList.add('on');
+}
+
+function toggleGuide() {
+  document.getElementById('guideOverlay').classList.toggle('open');
+}
+function closeGuideOut(e) {
+  if(e.target===document.getElementById('guideOverlay')) toggleGuide();
+}
+
+// CREATE
+function genInputs() {
+  const n=parseInt(document.getElementById('c-n').value);
+  if(!n||n<1){log('⚠ សូមបញ្ចូលចំនួនប្រអប់ត្រឹមត្រូវ','err');return;}
+  const c=document.getElementById('c-fields'); c.innerHTML='';
+  for(let i=1;i<=n;i++){
+    const f=document.createElement('div'); f.className='field';
+    f.innerHTML=`<label>ប្រអប់ ${i} — វាយតម្លៃ</label><input type="number" id="ci-${i}" placeholder="តម្លៃ ${i}">`;
+    c.appendChild(f);
+  }
+  log(`✓ បានបង្កើតប្រអប់បញ្ចូល ${n} ប្រអប់`,'info');
+}
+
+function createList() {
+  const n=parseInt(document.getElementById('c-n').value);
+  if(!n||n<1){log('⚠ សូមចុច «បង្កើតប្រអប់បញ្ចូល» ជាមុន','err');return;}
+  const nl=[];
+  for(let i=1;i<=n;i++){
+    const v=parseFloat(document.getElementById('ci-'+i)?.value);
+    if(isNaN(v)){log(`⚠ ប្រអប់ ${i} ទទេ ឬតម្លៃខុស`,'err');return;}
+    nl.push(v);
+  }
+  list=nl;
+  log(`✓ បានបង្កើតបញ្ជីជោគជ័យ: [${list.join(', ')}]`,'ok');
+  render();
+}
+
+function clearList() {
+  list=[];
+  log('⚠ បានលុបបញ្ជីទាំងអស់','warn');
+  render();
+}
+
+// INSERT
+function insFront() {
+  const v=parseFloat(document.getElementById('if-v').value);
+  if(isNaN(v)){log('⚠ សូមវាយតម្លៃ','err');return;}
+  list.unshift(v);
+  log(`✓ បានបន្ថែម ${v} នៅ ប្រអប់ដំបូង (front)`,'ok');
+  render(-1,0);
+  document.getElementById('if-v').value='';
+}
+
+function insEnd() {
+  const v=parseFloat(document.getElementById('ie-v').value);
+  if(isNaN(v)){log('⚠ សូមវាយតម្លៃ','err');return;}
+  list.push(v);
+  log(`✓ បានបន្ថែម ${v} នៅ ប្រអប់ចុង (end)`,'ok');
+  render(-1,list.length-1);
+  document.getElementById('ie-v').value='';
+}
+
+function insAfter() {
+  const k=parseFloat(document.getElementById('ia-k').value);
+  const v=parseFloat(document.getElementById('ia-v').value);
+  if(isNaN(k)||isNaN(v)){log('⚠ សូមវាយ គន្លឹះ និង តម្លៃ','err');return;}
+  const idx=list.indexOf(k);
+  if(idx===-1){log(`⚠ រកមិនឃើញ គន្លឹះ ${k} ក្នុងបញ្ជី`,'err');return;}
+  list.splice(idx+1,0,v);
+  log(`✓ បានបន្ថែម ${v} ក្រោយ ${k}`,'ok');
+  render(-1,idx+1);
+  document.getElementById('ia-k').value='';
+  document.getElementById('ia-v').value='';
+}
+
+// DELETE
+function delNode() {
+  const v=parseFloat(document.getElementById('d-v').value);
+  if(isNaN(v)){log('⚠ សូមវាយតម្លៃ','err');return;}
+  if(!list.length){log('⚠ បញ្ជីទទេ!','err');return;}
+  const idx=list.indexOf(v);
+  if(idx===-1){log(`⚠ រកមិនឃើញ ${v} ក្នុងបញ្ជី`,'err');return;}
+  list.splice(idx,1);
+  log(`✓ បានលុប ${v} ជោគជ័យ`,'ok');
+  render();
+  document.getElementById('d-v').value='';
+}
+
+// SEARCH
+function linSearch(k){for(let i=0;i<list.length;i++)if(list[i]===k)return i;return-1;}
+function binSearch(arr,k){let l=0,r=arr.length-1;while(l<=r){const m=Math.floor((l+r)/2);if(arr[m]===k)return m;else if(arr[m]<k)l=m+1;else r=m-1;}return-1;}
+
+function doSearch() {
+  const k=parseFloat(document.getElementById('s-key').value);
+  const t=document.getElementById('s-type').value;
+  if(isNaN(k)){log('⚠ សូមវាយ គន្លឹះ','err');return;}
+  if(!list.length){log('⚠ បញ្ជីទទេ!','err');return;}
+  const el=document.getElementById('s-result'); el.style.display='block';
+  if(t==='linear'){
+    const p=linSearch(k);
+    if(p===-1){el.innerHTML=`<span style="color:var(--red)">✗ រកមិនឃើញ: ${k}</span>`;log(`ស្វែងរកបន្ទន់: ${k} — រកមិនឃើញ`,'err');render();}
+    else{el.innerHTML=`<span style="color:var(--green)">✓ រកឃើញ: ${k} នៅ ទីតាំង (position) ${p}</span>`;log(`ស្វែងរកបន្ទន់: ${k} — ទីតាំង ${p}`,'ok');render(p);}
+  } else {
+    const sorted=[...list].sort((a,b)=>a-b);
+    const p=binSearch(sorted,k);
+    if(p===-1){el.innerHTML=`<span style="color:var(--red)">✗ រកមិនឃើញ: ${k}</span><br><small style="color:var(--muted2)">បញ្ជីបន្ទាប់ពីតម្រៀប: [${sorted.join(', ')}]</small>`;log(`ស្វែងរកពាក់កណ្ដាល: ${k} — រកមិនឃើញ`,'err');}
+    else{el.innerHTML=`<span style="color:var(--green)">✓ រកឃើញ: ${k} នៅ ទីតាំង (position) ${p}</span><br><small style="color:var(--muted2)">បញ្ជីបន្ទាប់ពីតម្រៀប: [${sorted.join(', ')}]</small>`;log(`ស្វែងរកពាក់កណ្ដាល: ${k} — ទីតាំង ${p} (ក្នុងបញ្ជីតម្រៀប)`,'ok');}
+  }
+}
+
+// SORT ALGORITHMS
+const sorts = {
+  bubble: a=>{const r=[...a];for(let i=0;i<r.length-1;i++)for(let j=0;j<r.length-i-1;j++)if(r[j]>r[j+1])[r[j],r[j+1]]=[r[j+1],r[j]];return r;},
+  selection: a=>{const r=[...a];for(let i=0;i<r.length-1;i++){let m=i;for(let j=i+1;j<r.length;j++)if(r[j]<r[m])m=j;[r[i],r[m]]=[r[m],r[i]];}return r;},
+  insertion: a=>{const r=[...a];for(let i=1;i<r.length;i++){const k=r[i];let j=i-1;while(j>=0&&r[j]>k){r[j+1]=r[j];j--;}r[j+1]=k;}return r;},
+  quick: function f(a){if(a.length<=1)return a;const p=a[a.length-1];return[...f(a.slice(0,-1).filter(x=>x<p)),p,...f(a.slice(0,-1).filter(x=>x>=p))];},
+  merge: function f(a){if(a.length<=1)return a;const m=Math.floor(a.length/2),L=f(a.slice(0,m)),R=f(a.slice(m)),r=[];let i=0,j=0;while(i<L.length&&j<R.length)r.push(L[i]<=R[j]?L[i++]:R[j++]);return[...r,...L.slice(i),...R.slice(j)];},
+  heap: a=>{const r=[...a];const h=(arr,n,i)=>{let lg=i,l=2*i+1,rv=2*i+2;if(l<n&&arr[l]>arr[lg])lg=l;if(rv<n&&arr[rv]>arr[lg])lg=rv;if(lg!==i){[arr[i],arr[lg]]=[arr[lg],arr[i]];h(arr,n,lg);}};for(let i=Math.floor(r.length/2)-1;i>=0;i--)h(r,r.length,i);for(let i=r.length-1;i>0;i--){[r[0],r[i]]=[r[i],r[0]];h(r,i,0);}return r;}
+};
+const sortNames = {bubble:'Bubble Sort',selection:'Selection Sort',insertion:'Insertion Sort',quick:'Quick Sort',merge:'Merge Sort',heap:'Heap Sort'};
+
+function doSort() {
+  if(!list.length){log('⚠ បញ្ជីទទេ!','err');return;}
+  const t=document.getElementById('so-type').value;
+  const sorted=sorts[t](list);
+  const el=document.getElementById('so-result'); el.style.display='block';
+  el.innerHTML=`<div class="section-label" style="margin-bottom:8px">${sortNames[t]} — លទ្ធផល</div><div class="sort-chips">${sorted.map(v=>`<span class="chip">${v}</span>`).join('')}</div>`;
+  log(`✓ ${sortNames[t]}: [${sorted.join(', ')}]`,'ok');
+}
+
+// FILE
+function saveFile() {
+  if(!list.length){log('⚠ បញ្ជីទទេ មិនអាចរក្សាទុក','warn');return;}
+  const b=new Blob([list.join('\n')],{type:'text/plain'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='sll.txt'; a.click();
+  log(`✓ បានរក្សាទុក ${list.length} ប្រអប់ ទៅ sll.txt`,'ok');
+}
+
+function loadFile(e) {
+  const f=e.target.files[0]; if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    const vals=ev.target.result.trim().split('\n').map(l=>parseFloat(l.trim())).filter(v=>!isNaN(v));
+    if(!vals.length){log('⚠ រកមិនឃើញទិន្នន័យក្នុងឯកសារ','err');return;}
+    list=vals;
+    log(`✓ បានផ្ទុក ${list.length} ប្រអប់ ពី ${f.name}`,'ok');
+    render();
+  };
+  r.readAsText(f);
+  e.target.value='';
+}
+
+render();
+log('✓ ប្រព័ន្ធ SLL ត្រៀមខ្លួនរួចជាស្រេច — ចុច 📖 ដើម្បីមើលការណែនាំ','ok');
+</script>
+</body>
+</html>
